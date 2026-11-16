@@ -630,6 +630,14 @@ footer{grid-column:2;color:var(--muted);font-size:13px}
     if(buff.items.length) add.push({id:'bufficons',title:'Buff Icons',parent:par,note:null,groups:[buff]});
     D.sections.splice.apply(D.sections,[i+1,0].concat(add));
   })();
+  // MOD PACK: new category right before Utilities. A click on Eir downloads the file of the latest release of yurimtc/EirGrf
+  // (the real file is looked up on click, see eirLatest; this href is the fallback)
+  (function(){
+    var i=D.sections.findIndex(function(s){return s.id==='restart';}); if(i<0) i=0;
+    D.sections.splice(i,0,{id:'modpack',title:'MOD PACK',parent:null,note:null,
+      groups:[{id:null,title:null,note:null,kind:'list',figure:null,
+        items:[{name:'Eir',href:'https://github.com/yurimtc/EirGrf/releases/latest/download/Eir.grf',desc:null,badge:null,images:[]}]}]});
+  })();
   // image slots: items without a preview get a placeholder that picks up assets/items/<slot> when the file exists
   var slotSeen={};
   // items without a photo yet: listed by their photo slot; remove a line here when the item gets its photo and real text back
@@ -738,6 +746,7 @@ footer{grid-column:2;color:var(--muted);font-size:13px}
   var ONE={tarotcard:1,pneuma:1,spiderweb:1,lexaeterna:1,dispell:1};
   var rule=function(sid,n){
     if(sid==='restart'&&n==='RO Cooldown Overlay') return 'link';
+    if(sid==='modpack') return 'dl';
     if(ONE[sid]) return sid;
     if(sid==='bigcards'||sid==='bigcards-light') return 'bigcard';
     if(/^cursors/.test(sid)) return 'cursor';
@@ -770,7 +779,7 @@ footer{grid-column:2;color:var(--muted);font-size:13px}
     return D.sections.reduce(function(t,k){return t+(k.parent===s.title?own(k):0);},0);};
 
   // category icons (from the Imagens folder; Cursors uses the RO cursor itself)
-  var ICONS={restart:A+'assets/icons-cat/Exclamacao.png',mapedits:A+'assets/icons-cat/Papiro1.png',effectedits:A+'assets/icons-cat/Star1.png',
+  var ICONS={modpack:A+'assets/icons-cat/Dragao.png',restart:A+'assets/icons-cat/Exclamacao.png',mapedits:A+'assets/icons-cat/Papiro1.png',effectedits:A+'assets/icons-cat/Star1.png',
     miscedits:A+'assets/icons-cat/Prinny.png',bigcards:A+'assets/icons-cat/bau.png',cursors:A+'cursor/ro-cursor-0.png'};
   var qtext=function(a){var out=[];a.forEach(function(t){if(!t) return; out.push(t); var w=isPT; isPT=true; out.push(tr(t)); isPT=false; out.push(tr(t)); isPT=w;});
     return out.join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');};
@@ -807,7 +816,7 @@ footer{grid-column:2;color:var(--muted);font-size:13px}
           var f=it.images.length?null:slot(s,it), k=key(s,it), x=rule(s.id,it.name); HREF[k]=it.href;
           // items still waiting for a photo show "TBA - Soon" / "Em breve" as title and description (the photo slot keeps the real name)
           if(f&&TBA.indexOf(f)>=0) it={name:'TBA - Soon',desc:'TBA - Soon',badge:null,href:it.href,images:it.images,tba:1};
-          html+='<li class="item'+(x==='link'?' go" data-go="'+esc(it.href)+'" role="button" tabindex="0"':x==='off'?' nosel"':(SEL[k]?' sel':'')+'"'+selAt(k,x)+' role="button" tabindex="0" aria-pressed="'+!!SEL[k]+'"')+' data-q="'+esc(qtext([it.name,it.desc,s.title,g.title]))+'"><div class="item-main"><span class="item-name">'+esc(tr(it.name))+'</span>'+(it.badge?'<span class="badge">'+esc(tr(it.badge))+'</span>':'')+(it.desc?'<p class="item-desc">'+esc(tr(it.desc))+'</p>':'');
+          html+='<li class="item'+(x==='link'||x==='dl'?' go'+(x==='dl'?' dl':'')+'" data-go="'+esc(it.href)+'" role="button" tabindex="0"':x==='off'?' nosel"':(SEL[k]?' sel':'')+'"'+selAt(k,x)+' role="button" tabindex="0" aria-pressed="'+!!SEL[k]+'"')+' data-q="'+esc(qtext([it.name,it.desc,s.title,g.title]))+'"><div class="item-main"><span class="item-name">'+esc(tr(it.name))+'</span>'+(it.badge?'<span class="badge">'+esc(tr(it.badge))+'</span>':'')+(it.desc?'<p class="item-desc">'+esc(tr(it.desc))+'</p>':'');
           if(f){
             html+='<div class="ph" data-slot="'+f+'"><img src="'+A+'assets/items/'+f+'" alt="'+esc(tr(it.name))+'" loading="lazy" decoding="async" onload="this.parentNode.classList.add(&quot;has&quot;)" onerror="if(/.png$/.test(this.src))this.src=this.src.replace(/.png$/,&quot;.gif&quot;);else this.remove()"><span class="ph-in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg><span class="ph-t"></span></span></div>';}
           if(it.images.length) html+='<div class="item-imgs'+(it.row?' row':'')+'">'+it.images.map(function(im){return '<img src="'+A+esc(im.src)+'" width="'+im.w+'" height="'+im.h+'" alt="'+esc(tr(it.name))+'" loading="lazy" decoding="async"'+(im.pixel?' class="pix"':'')+'>';}).join('')+'</div>';
@@ -890,8 +899,17 @@ footer{grid-column:2;color:var(--muted);font-size:13px}
     if(e.key==='Escape'){e.preventDefault(); goClose(); return;}
     if(e.key==='Tab'){var bs=goWrap.querySelectorAll('button'), f=bs[0], l=bs[bs.length-1];
       if(e.shiftKey&&document.activeElement===f){e.preventDefault(); l.focus();} else if(!e.shiftKey&&document.activeElement===l){e.preventDefault(); f.focus();}}});
-  secs.addEventListener('click',function(e){var g=e.target.closest('.item.go'); if(g){goTo(g); return;} var li=e.target.closest('[data-k]'); if(li){pick(li); selCount();}});
-  secs.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches('.item.go')){e.preventDefault(); goTo(e.target); return;}
+  // MOD PACK items (.item.go.dl): download straight away. The GitHub API (it allows scripts) gives the file of the latest
+  // release, so a new release with another file name still works; if the API fails, the item's own link is used.
+  var eirLatest=function(li){
+    fetch('https://api.github.com/repos/yurimtc/EirGrf/releases/latest')
+      .then(function(r){if(!r.ok) throw new Error(r.status); return r.json();})
+      .then(function(j){var a=(j.assets||[]).filter(function(x){return /\.grf$/i.test(x.name);})[0]||(j.assets||[])[0]; if(!a) throw new Error('no asset'); return a.browser_download_url;})
+      .catch(function(){return li.dataset.go;})
+      .then(function(url){save(url);});};
+  var goItem=function(g){if(g.classList.contains('dl')) eirLatest(g); else goTo(g);};
+  secs.addEventListener('click',function(e){var g=e.target.closest('.item.go'); if(g){goItem(g); return;} var li=e.target.closest('[data-k]'); if(li){pick(li); selCount();}});
+  secs.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches('.item.go')){e.preventDefault(); goItem(e.target); return;}
     if((e.key==='Enter'||e.key===' ')&&e.target.matches('.item[data-k]')){e.preventDefault(); pick(e.target); selCount();}});
 
   // install guide, bilingual
