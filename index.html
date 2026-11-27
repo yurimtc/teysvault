@@ -87,16 +87,29 @@ nav.cats::-webkit-scrollbar{display:none}
 @media (min-width:821px) and (max-height:1020px){nav.cats a,nav.cats ul ul a{padding-top:5px;padding-bottom:5px}nav.cats ul ul{margin-top:0;margin-bottom:2px}}
 /* download of the selected items: count shows how many cards are selected; the line under it says what happened */
 .dl-sel.busy{opacity:.7;cursor:progress}
+/* while the GRFs are being joined (can take seconds), the arrow bobs so the page doesn't look frozen */
+.dl-sel.busy svg{animation:dl-bob 800ms cubic-bezier(.77,0,.175,1) infinite}
+@keyframes dl-bob{50%{transform:translateY(2px)}}
+@keyframes dl-pulse{50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.dl-sel.busy svg{animation:dl-pulse 1.2s ease-in-out infinite}}
 /* "cancel": small button under it that unpicks every selected card; only shown while something is selected */
 .dl-clr{align-self:center;min-height:30px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:rgba(9,15,26,.63);color:#cfd9e8;
-  font:inherit;font-size:12px;font-weight:600;cursor:pointer;backdrop-filter:blur(6px);transition:color .15s,border-color .15s,opacity .15s}
+  font:inherit;font-size:12px;font-weight:600;cursor:pointer;backdrop-filter:blur(6px);
+  transition:color .15s,border-color .15s,opacity 150ms ease-out,transform 150ms cubic-bezier(.23,1,.32,1)}
+/* it fades in when the first card is picked, instead of popping in (leaving stays instant) */
+@starting-style{.dl-clr{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){@starting-style{.dl-clr{transform:none}}}
 .dl-clr:hover{color:#fff;border-color:var(--accent)}
 .dl-clr:focus-visible{outline:2px solid #fff3cf;outline-offset:2px}
 .dl-msg{margin:0;padding:8px 10px;border-radius:10px;background:rgba(9,15,26,.75);color:#cfd9e8;font-size:12px;line-height:1.4}
 .dl-msg:empty{display:none}
+/* "How to install" link-button inside the notice after a download */
+.dl-how{display:inline;padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.dl-how:hover{color:#f6cf6f}
+.dl-how:focus-visible{outline:2px solid #fff3cf;outline-offset:2px;border-radius:3px}
 .dl-sel{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--accent);
   background:var(--accent);color:var(--accent-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45);
-  transition:filter .15s,transform .1s,opacity .15s}
+  transition:filter .15s,transform .1s,opacity .15s,background-color 200ms cubic-bezier(.23,1,.32,1),color 200ms cubic-bezier(.23,1,.32,1),border-color 200ms cubic-bezier(.23,1,.32,1)}
 .dl-sel:hover{filter:brightness(1.08)}
 .dl-sel:active{transform:scale(.98)}
 .dl-sel:focus-visible{outline:2px solid #fff3cf;outline-offset:2px}
@@ -114,6 +127,23 @@ nav.cats::-webkit-scrollbar{display:none}
 .srv-b button:hover{color:var(--ink)}
 .srv-b button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .srv-b button:focus-visible{outline:2px solid #fff3cf;outline-offset:-3px;border-radius:999px}
+/* download controls: in the side column on wide screens */
+.dl-bar{display:flex;flex-direction:column;gap:10px}
+/* phones and tablets: the side column scrolls away, so the download controls become a bar fixed to the bottom of the screen.
+   It only shows once something is picked (or a notice is up), and stops short of the mascot in the bottom right corner. */
+@media (max-width:820px){
+  .dl-bar{position:fixed;left:8px;right:92px;bottom:8px;z-index:18;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;
+    transition:opacity 200ms ease-out,transform 200ms cubic-bezier(.23,1,.32,1)}
+  .dl-bar:has(.dl-sel[data-n="0"]):has(.dl-msg:empty){display:none}
+  @starting-style{.dl-bar{opacity:0;transform:translateY(12px)}}
+  .dl-bar .dl-msg{order:-1;flex-basis:100%;border:1px solid var(--line-2);backdrop-filter:blur(6px)}
+  .dl-bar .dl-sel{flex:1 1 0;min-width:0;width:auto;padding:0 10px;gap:6px;font-size:13.5px;white-space:nowrap}
+  /* the secondary button stays small: its label may take two short lines */
+  .dl-bar .dl-clr{align-self:stretch;min-height:44px;max-width:88px;padding:0 10px;line-height:1.15;text-align:center;background:rgba(9,15,26,.85)}
+  /* room under the last cards so the bar never covers them */
+  body{padding-bottom:140px}
+}
+@media (max-width:820px) and (prefers-reduced-motion:reduce){@starting-style{.dl-bar{transform:none}}}
 @media (max-width:820px){.srv{display:flex;align-items:center;gap:12px;padding:8px 10px}.srv-h{margin:0;flex:none}.srv-b{flex:1}}
 .cats ul{list-style:none;margin:0;padding:0}
 /* the side list sits on its own dark panel so it reads over any background */
@@ -164,6 +194,14 @@ nav.cats::-webkit-scrollbar{display:none}
 .npc-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .npc-btn.primary:hover:not(:disabled){background:#f6cf6f}
 .npc-btn.primary:disabled{background:var(--panel-2);border-color:var(--line);color:#6c7c96}
+/* press feedback on the dialog buttons */
+.npc-btn,.tut-x{transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.npc-btn:active:not(:disabled),.tut-x:active{transform:scale(.97)}
+/* Next / Previous: the new page slides in from the side it comes from, like the tutorial slides (the buttons stay still) */
+.guide{overflow-x:clip}
+.npc-page.in{animation:tut-in .28s cubic-bezier(.2,.8,.2,1)}
+.npc-page.in.back{animation-name:tut-back}
+@media (prefers-reduced-motion:reduce){.npc-btn:active:not(:disabled),.tut-x:active{transform:none}.npc-page.in,.npc-page.in.back{animation:fade 150ms ease-out}}
 .guide.closed{padding:10px 14px}
 .guide.closed .npc-name,.guide.closed .npc-page,.guide.closed .npc-actions{display:none}
 .npc-reopen{display:none}
@@ -251,12 +289,15 @@ html[lang="pt-BR"] .ph-t::before{content:"Em breve"}
 /* overlay sits under the RO cursor (z-index below #ro-cursor) */
 .go-wrap{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;background:rgba(5,9,16,.65);backdrop-filter:blur(2px)}
 .go-wrap[hidden]{display:none}
-.go-dlg{width:min(420px,calc(100vw - 32px));padding:20px 22px;border:1px solid var(--accent);border-radius:12px;background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.6);animation:go-in .18s ease-out}
-@keyframes go-in{from{transform:translateY(8px) scale(.98)}}
+.go-dlg{width:min(420px,calc(100vw - 32px));padding:20px 22px;border:1px solid var(--accent);border-radius:12px;background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.6);animation:go-in 200ms cubic-bezier(.23,1,.32,1)}
+@keyframes go-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+/* the dark backdrop of the popups fades in instead of appearing at once */
+@keyframes fade{from{opacity:0}}
+.go-wrap,.tut-wrap{animation:fade 150ms ease-out}
 .go-h{margin:0 0 6px;font-size:17px;font-weight:700;color:var(--accent)}
 .go-t{margin:0 0 18px;color:#c3cfe2;font-size:14.5px}
 .go-a{display:flex;justify-content:flex-end;gap:8px}
-@media (prefers-reduced-motion:reduce){.go-dlg{animation:none}}
+@media (prefers-reduced-motion:reduce){.go-dlg{animation:fade 150ms ease-out}}
 .item:not(.nosel):hover,.tile-in:hover{border-color:var(--accent)}
 .item:focus-visible,.tile-in:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .item.sel,.tile.sel .tile-in{border-color:var(--accent);color:var(--ink);animation:sel-in .45s ease-out}
@@ -280,7 +321,9 @@ html[lang="pt-BR"] .ph-t::before{content:"Em breve"}
 .tile.dim .tile-in{color:#dfe4ec}
 .item.dim .item-imgs img,.item.dim .ph img,.tile.dim .img img{filter:grayscale(.4) brightness(.98) drop-shadow(0 0 6px rgba(210,218,230,.3))}
 /* selected cards: the dark blue panel turns gold */
-.item,.tile-in{transition:border-color .15s,background-color .25s}
+.item,.tile-in{transition:border-color .15s,background-color .25s,opacity 200ms ease-out,filter 200ms ease-out}
+/* switching the server: locked cards fade to gray instead of snapping, so you see which ones changed */
+.item>*{transition:opacity 200ms ease-out,filter 200ms ease-out}
 .item.sel,.tile.sel .tile-in{background:linear-gradient(160deg,#5a4512 0%,#3b2d0b 55%,#2c2209 100%)}
 .item.sel .item-desc{color:#ecd9a2}
 .tile.sel .tile-in{color:#fff3cf}
@@ -338,7 +381,7 @@ footer{grid-column:2;color:var(--muted);font-size:13px}
 .tut-wrap{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;background:rgba(5,9,16,.72);backdrop-filter:blur(2px)}
 .tut-wrap[hidden]{display:none}
 .tut-dlg{width:min(980px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px 24px 16px;background:var(--panel);border:1px solid var(--line-2);
-  border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:go-in .18s ease-out}
+  border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:go-in 200ms cubic-bezier(.23,1,.32,1)}
 .tut-top{display:flex;align-items:center;gap:8px;margin:0 0 14px}
 .tut-top .npc-name{margin:0}
 .tut-x{margin-left:auto;width:40px;height:40px;display:grid;place-items:center;padding:0;font:inherit;font-size:22px;line-height:1;color:var(--muted);
@@ -370,7 +413,7 @@ footer{grid-column:2;color:var(--muted);font-size:13px}
 .tut-dots button{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:var(--line-2);cursor:pointer}
 .tut-dots button[aria-current=step]{width:24px;border-radius:5px;background:var(--accent)}
 .tut-dots span{margin-left:8px;color:var(--muted);font-size:13px}
-@media (prefers-reduced-motion:reduce){.tut-dlg,.tut-s.in{animation:none}}
+@media (prefers-reduced-motion:reduce){.tut-dlg{animation:fade 150ms ease-out}.tut-s.in{animation:none}}
 @media (max-width:760px){
   .tut-dlg{padding:16px}
   .tut-s{grid-template-columns:1fr;gap:14px}
@@ -420,9 +463,11 @@ footer{grid-column:2;color:var(--muted);font-size:13px}
       </div>
     </div>
     <nav class="cats" aria-label="Categories"><ul id="nav"></ul></nav>
+    <div class="dl-bar" id="dl-bar">
     <button type="button" class="dl-sel" id="dl-sel" data-n="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span class="t">Download selected</span><span class="c">0</span></button>
-    <button type="button" class="dl-clr" id="dl-clr" hidden>Cancel</button>
+    <button type="button" class="dl-clr" id="dl-clr" hidden>Clear selection</button>
     <p class="dl-msg" id="dl-msg" role="status"></p>
+    </div>
   </aside>
   <main id="main">
     <section class="guide" id="guide" aria-labelledby="g-h"></section>
@@ -727,8 +772,8 @@ footer{grid-column:2;color:var(--muted);font-size:13px}
     'Shrinks flags, stones, emps, etc. Prevents players hiding under them. Includes alternate barricade below.':'Diminui bandeiras, pedras, emperium etc. Impede que jogadores se escondam embaixo deles. Inclui a barricada alternativa abaixo.'
   };
   for(var cb=1;cb<=16;cb++) PT['Cursor w/ Box '+cb]='Cursor com Caixa '+cb;
-  var UI={en:{gotitle:'Project page',gotext:'You will be taken to the project page of RO Cooldown Overlay on GitHub.',gook:'Go to GitHub',gono:'Cancel',dl:'Download',dlsel:'Download selected',dlclr:'Cancel',dlwait:'Merging the files…',dlbig:'The map file is large, so it was downloaded on its own.',dlnone:'Some selected items have no file yet.',dlerr:'Could not build the file. Try again.',soon:'Link coming soon',skip:'Skip to downloads',cats:'Categories',search:'Search edits',foot:'Repository by TEYS.',empty:'Nothing by that name. Try a shorter word, like “cursor” or “map”.'},
-    'pt-BR':{gotitle:'Página do projeto',gotext:'Você será levado para a página do projeto RO Cooldown Overlay no GitHub.',gook:'Ir para o GitHub',gono:'Cancelar',dl:'Baixar',dlsel:'Baixar selecionados',dlclr:'Cancelar',dlwait:'Juntando os arquivos…',dlbig:'O arquivo de mapa é grande, por isso foi baixado separado.',dlnone:'Alguns itens selecionados ainda não têm arquivo.',dlerr:'Não deu para gerar o arquivo. Tente de novo.',soon:'Link em breve',skip:'Pular para os downloads',cats:'Categorias',search:'Buscar edições',foot:'Repositório por TEYS.',empty:'Nada com esse nome. Tente uma palavra mais curta, como “cursor” ou “mapa”.'}};
+  var UI={en:{gotitle:'Project page',gotext:'You will be taken to the project page of RO Cooldown Overlay on GitHub.',gook:'Go to GitHub',gono:'Cancel',dl:'Download',dlsel:'Download selected',dlclr:'Clear selection',dlwait:'Merging the files…',dlok:'teysvault.grf is ready: {n} edits merged.',dlok1:'teysvault.grf is ready: 1 edit merged.',dlhow:'How to install',dlbig:'The map file is large, so it was downloaded on its own.',dlnone:'No file yet for: {list}.',dlerr:'Could not build the file. Try again.',soon:'Link coming soon',skip:'Skip to downloads',cats:'Categories',search:'Search edits',foot:'Repository by TEYS.',empty:'Nothing by that name. Try a shorter word, like “cursor” or “map”.'},
+    'pt-BR':{gotitle:'Página do projeto',gotext:'Você será levado para a página do projeto RO Cooldown Overlay no GitHub.',gook:'Ir para o GitHub',gono:'Cancelar',dl:'Baixar',dlsel:'Baixar selecionados',dlclr:'Limpar seleção',dlwait:'Juntando os arquivos…',dlok:'teysvault.grf pronto: {n} edições juntadas.',dlok1:'teysvault.grf pronto: 1 edição.',dlhow:'Como instalar',dlbig:'O arquivo de mapa é grande, por isso foi baixado separado.',dlnone:'Ainda sem arquivo: {list}.',dlerr:'Não deu para gerar o arquivo. Tente de novo.',soon:'Link em breve',skip:'Pular para os downloads',cats:'Categorias',search:'Buscar edições',foot:'Repositório por TEYS.',empty:'Nada com esse nome. Tente uma palavra mais curta, como “cursor” ou “mapa”.'}};
   // English names shown for some categories (the left side stays as in data.js)
   var EN={'Map edits':'Map Edits','Effect edits':'Effects','Song edits':'Songs','Status effects':'Negative Status','Tarot cards':'Tarot Cards'};
   var isPT=false;
@@ -815,8 +860,9 @@ footer{grid-column:2;color:var(--muted);font-size:13px}
         g.items.forEach(function(it){
           var f=it.images.length?null:slot(s,it), k=key(s,it), x=rule(s.id,it.name); HREF[k]=it.href;
           // items still waiting for a photo show "TBA - Soon" / "Em breve" as title and description (the photo slot keeps the real name)
+          // they cannot be picked (no file to download yet), so they are drawn like the "off" items: no button, no selection
           if(f&&TBA.indexOf(f)>=0) it={name:'TBA - Soon',desc:'TBA - Soon',badge:null,href:it.href,images:it.images,tba:1};
-          html+='<li class="item'+(x==='link'||x==='dl'?' go'+(x==='dl'?' dl':'')+'" data-go="'+esc(it.href)+'" role="button" tabindex="0"':x==='off'?' nosel"':(SEL[k]?' sel':'')+'"'+selAt(k,x)+' role="button" tabindex="0" aria-pressed="'+!!SEL[k]+'"')+' data-q="'+esc(qtext([it.name,it.desc,s.title,g.title]))+'"><div class="item-main"><span class="item-name">'+esc(tr(it.name))+'</span>'+(it.badge?'<span class="badge">'+esc(tr(it.badge))+'</span>':'')+(it.desc?'<p class="item-desc">'+esc(tr(it.desc))+'</p>':'');
+          html+='<li class="item'+(x==='link'||x==='dl'?' go'+(x==='dl'?' dl':'')+'" data-go="'+esc(it.href)+'" role="button" tabindex="0"':x==='off'||it.tba?' nosel"':(SEL[k]?' sel':'')+'"'+selAt(k,x)+' role="button" tabindex="0" aria-pressed="'+!!SEL[k]+'"')+' data-q="'+esc(qtext([it.name,it.desc,s.title,g.title]))+'"><div class="item-main"><span class="item-name">'+esc(tr(it.name))+'</span>'+(it.badge?'<span class="badge">'+esc(tr(it.badge))+'</span>':'')+(it.desc?'<p class="item-desc">'+esc(tr(it.desc))+'</p>':'');
           if(f){
             html+='<div class="ph" data-slot="'+f+'"><img src="'+A+'assets/items/'+f+'" alt="'+esc(tr(it.name))+'" loading="lazy" decoding="async" onload="this.parentNode.classList.add(&quot;has&quot;)" onerror="if(/.png$/.test(this.src))this.src=this.src.replace(/.png$/,&quot;.gif&quot;);else this.remove()"><span class="ph-in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg><span class="ph-t"></span></span></div>';}
           if(it.images.length) html+='<div class="item-imgs'+(it.row?' row':'')+'">'+it.images.map(function(im){return '<img src="'+A+esc(im.src)+'" width="'+im.w+'" height="'+im.h+'" alt="'+esc(tr(it.name))+'" loading="lazy" decoding="async"'+(im.pixel?' class="pix"':'')+'>';}).join('')+'</div>';
@@ -870,20 +916,29 @@ footer{grid-column:2;color:var(--muted);font-size:13px}
   var dlBusy=false;
   var save=function(url,name){var a=document.createElement('a'); a.href=url; if(name) a.download=name; document.body.appendChild(a); a.click(); a.remove();};
   document.getElementById('dl-sel').addEventListener('click',function(){
-    var b=this, u=UI[isPT?'pt-BR':'en'], msg=document.getElementById('dl-msg'), small=[], big=[], none=0;
+    var b=this, u=UI[isPT?'pt-BR':'en'], msg=document.getElementById('dl-msg'), small=[], big=[];
     if(dlBusy) return;
-    Object.keys(SEL).forEach(function(k){var h=HREF[k]||''; if(h.indexOf(REL)!==0){none++; return;} var f=h.slice(REL.length); (BIG.test(f)?big:small).push(f);});
-    if(!small.length&&!big.length){msg.textContent=none?u.dlnone:''; return;}
+    // "none": names of the picked items that have no file yet, so the notice can say which ones
+    var none=[];
+    Object.keys(SEL).forEach(function(k){var h=HREF[k]||''; if(h.indexOf(REL)!==0){none.push(tr(k.split('|')[1].replace(/#\d+$/,''))); return;} var f=h.slice(REL.length); (BIG.test(f)?big:small).push(f);});
+    var noneTxt=none.length?u.dlnone.replace('{list}',none.join(', ')):'';
+    if(!small.length&&!big.length){msg.textContent=noneTxt; return;}
     dlBusy=true; b.classList.add('busy'); msg.textContent=u.dlwait;
     Promise.all(small.map(function(f){return fetch(A+'grf/'+f).then(function(r){if(!r.ok) throw new Error(f); return r.arrayBuffer();});}))
       .then(function(bufs){return bufs.length?GRFMerge.merge(bufs):null;})
       .then(function(blob){
         if(blob){var url=URL.createObjectURL(blob); save(url,'teysvault.grf'); setTimeout(function(){URL.revokeObjectURL(url);},60000);}
         big.forEach(function(f){save(REL+f);});
-        msg.textContent=[big.length?u.dlbig:'',none?u.dlnone:''].filter(Boolean).join(' ');})
+        // success: say what was built and offer the install steps (the button opens the matching page of the disclaimer)
+        var ok=blob?(small.length===1?u.dlok1:u.dlok.replace('{n}',small.length)):'';
+        msg.innerHTML=esc([ok,big.length?u.dlbig:'',noneTxt].filter(Boolean).join(' '))+' <button type="button" class="dl-how" data-how>'+esc(u.dlhow)+'</button>';})
       .catch(function(){msg.textContent=u.dlerr;})
       .then(function(){dlBusy=false; b.classList.remove('busy');});
   });
+  // "How to install": opens the disclaimer on the page for the chosen server (LatamRO: merge with GRF Editor; others: data.ini)
+  document.getElementById('dl-msg').addEventListener('click',function(e){if(!e.target.closest('[data-how]')) return;
+    closed=false; page=document.documentElement.dataset.server==='outros'?2:1; draw('next');
+    var g=document.getElementById('guide'); g.hidden=false; g.scrollIntoView({block:'start'});});
   // RO Cooldown Overlay: a popup in the middle of the screen says where the link goes, then opens the project page in a new tab
   // (a plain overlay instead of <dialog>: the top layer of a modal dialog would sit above the animated RO cursor)
   var goWrap=document.createElement('div'); goWrap.className='go-wrap'; goWrap.hidden=true; document.body.appendChild(goWrap);
@@ -919,7 +974,7 @@ footer{grid-column:2;color:var(--muted);font-size:13px}
   function draw(focus){var t=T[lang],P=D.disclaimer[lang],p=P[page],g=document.getElementById('guide');
     g.classList.toggle('closed',closed);
     g.innerHTML='<p class="npc-name" id="g-h">'+t.h+'<small>TEYS</small></p>'+
-      '<div class="npc-page" aria-live="polite">'+p.text.map(function(x){return '<p>'+esc(x)+'</p>';}).join('')+
+      '<div class="npc-page'+(focus==='next'?' in':focus==='prev'?' in back':'')+'" aria-live="polite">'+p.text.map(function(x){return '<p>'+esc(x)+'</p>';}).join('')+
         (p.steps?'<ol>'+p.steps.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol>':'')+
         (p.link?'<p><a href="'+p.link+'" target="_blank" rel="noopener">'+t.link+'</a></p>':'')+
         (p.before?'<div class="npc-ini"><div><p class="sub">'+t.now+'</p><pre>'+esc(p.before)+'</pre></div><div><p class="sub">'+t.change+'</p><pre>'+esc(p.after)+'</pre></div></div>':'')+'</div>'+
